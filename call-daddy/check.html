@@ -1,0 +1,10 @@
+<!DOCTYPE html><meta charset="utf-8"><meta name="robots" content="noindex"><title>Connection check</title><pre id="o">Checking</pre><script>
+const o=document.getElementById('o');o.textContent='';
+const j={alg:'ES256',typ:'JWT'},b=x=>btoa(String.fromCharCode(...new Uint8Array(x))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=/g,''),e=new TextEncoder;
+(async()=>{const k=await crypto.subtle.generateKey({name:'ECDSA',namedCurve:'P-256'},true,['sign']),pub=b(await crypto.subtle.exportKey('raw',k.publicKey));
+for(const u of['https://fcm.googleapis.com/fcm/send/not-a-real-token','https://web.push.apple.com/not-a-real-token','https://updates.push.services.mozilla.com/wpush/v2/not-a-real-token','https://0.peerjs.com/peerjs/id']){
+ const get=u.includes('peerjs'),h=b(e.encode(JSON.stringify(j)))+'.'+b(e.encode(JSON.stringify({aud:new URL(u).origin,exp:(Date.now()/1000|0)+3600,sub:'mailto:nobody@example.com'}))),s=b(await crypto.subtle.sign({name:'ECDSA',hash:'SHA-256'},k.privateKey,e.encode(h)));
+ let r;try{const x=await fetch(u,get?{}:{method:'POST',headers:{TTL:'60',Urgency:'high',Authorization:`vapid t=${h}.${s}, k=${pub}`}});r='READABLE '+x.status+' '+(await x.text()).slice(0,120)}catch(x){r='BLOCKED '+x.message}
+ o.textContent+=new URL(u).host+': '+r+'\n'}
+o.textContent+='done'})()
+</script>
