@@ -43,7 +43,7 @@ code{user-select:all;-webkit-user-select:all;overflow-wrap:anywhere;background:#
 <section id="dad"><h1>Daddy's phone</h1><button id="callkid" class="big green">Call the iPad</button>
 <div class="step"><h2>1. Make this phone ring</h2><p>Install the free <b>ntfy</b> app from the Play Store and allow notifications. Then tap Connect.</p>
 <a class="btn" id="sub">Connect ntfy</a><p>If that doesn't open the app, tap + in ntfy and paste this as the topic name:</p><code id="topic"></code><button id="copy">Copy topic name</button></div>
-<div class="step"><h2>2. Test the ring</h2><p>Tap this, then lock your phone. It rings after about 10 seconds.</p><button id="test">Send a test ring</button><p id="tstat" role="status"></p></div>
+<div class="step"><h2>2. Test the ring</h2><p>Tap this, then lock your phone. It rings after about 15 seconds.</p><button id="test">Send a test ring</button><p id="tstat" role="status"></p></div>
 <div class="step"><h2>3. Pair the iPad</h2><p>Point the iPad's camera at this code and open the link in Safari. Then tap Share, Add to Home Screen.</p><div id="qr"></div><p>Keep this code private. Anyone who has it can use your call line.</p></div>
 <div class="step"><h2>4. Make the iPad ring</h2><p>On the iPad, press and hold "Hold for grown-ups" and follow the steps there.</p></div>
 </section>
@@ -2377,7 +2377,7 @@ const show=id=>document.querySelectorAll('section').forEach(s=>s.classList.toggl
 const home=()=>show(role==='kid'?'kid':role==='dad'?'dad':'setup');
 const base=()=>location.href.split('#')[0];
 const topicOf=x=>'cd-'+key+(x==='kid'?'-k':''),ringTopic=()=>topicOf(role),other=()=>role==='kid'?'dad':'kid',isKid=()=>role==='kid',stateTopic=()=>'cd-'+key+'-s';
-const post=o=>fetch(CFG.ntfy+'/',{method:'POST',keepalive:true,body:JSON.stringify(o)}).then(r=>{if(!r.ok)throw Error('ntfy '+r.status)});
+const post=o=>fetch(CFG.ntfy+'/',{method:'POST',keepalive:true,body:JSON.stringify(o)}).then(async r=>{if(!r.ok){const e=await r.json().catch(()=>({}));throw Error(e.error||'error '+r.status)}});
 const state=(ev,id)=>post({topic:stateTopic(),message:JSON.stringify({ev,id}),priority:1}).catch(()=>{});
 const ring=id=>post({topic:topicOf(other()),title:'Incoming video call',message:(isKid()?'The iPad':'Daddy')+' is calling. Tap to answer.',priority:5,tags:['telephone_receiver'],click:base()+'#'+other()+'='+key+'&call='+id+'&t='+Date.now()});
 function message(t,p){$('mt').textContent=t;$('mp').textContent=p;show('msg')}
@@ -2442,8 +2442,8 @@ $('answer').onclick=answer;$('decline').onclick=()=>{state('busy',inc);clearInc(
 $('mb').onclick=home;$('back').onclick=home;
 const copy=b=>b.onclick=()=>navigator.clipboard.writeText(ringTopic()).then(()=>b.textContent='Copied',()=>b.textContent='Press and hold the text to copy');
 copy($('copy'));copy($('kcopy'));
-// The server delays the test (minimum 10s), so it still arrives with the page asleep.
-const test=(b,st)=>b.onclick=()=>{st.textContent='Lock the screen now…';post({topic:ringTopic(),title:'Test ring',message:'This is how a call will sound.',priority:5,delay:'10s'}).catch(()=>st.textContent="Couldn't send the test. Check your connection.")};
+// The server delays the test (ntfy allows 10s or more), so it still arrives with the page asleep.
+const test=(b,st)=>b.onclick=()=>{st.textContent='Lock the screen now…';post({topic:ringTopic(),title:'Test ring',message:'This is how a call will sound.',priority:5,delay:'15s'}).catch(e=>st.textContent="Couldn't send the test: "+e.message)};
 test($('test'),$('tstat'));test($('ktest'),$('ktstat'));
 let hold;$('gear').onpointerdown=()=>hold=setTimeout(()=>show('adult'),1500);for(const e of['onpointerup','onpointerleave','onpointercancel'])$('gear')[e]=()=>clearTimeout(hold);
 $('gear').oncontextmenu=e=>e.preventDefault();
