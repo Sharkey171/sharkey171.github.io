@@ -196,7 +196,7 @@ const { MATS, matId, tintFor, makeMat, U, R } = (() => {
     if(hi-lo<max(.03,hi*.09)){gl_FragColor=vec4(M,1.);return;}vec2 g=vec2(-((a+b)-(c+d)),(a+c)-(b+d));float r=max((a+b+c+d)*.03125,.0078),k=1./(min(abs(g.x),abs(g.y))+r);g=clamp(g*k,-8.,8.)*px;vec3 A=.5*(texture2D(t,v+g*(1./3.-.5)).rgb+texture2D(t,v+g*(2./3.-.5)).rgb),B=A*.5+.25*(texture2D(t,v-g*.5).rgb+texture2D(t,v+g*.5).rgb);float q=L(B);gl_FragColor=vec4(q<lo||q>hi?A:B,1.);}`);
   let ren, rt = {}, W = 0, H = 0, grass, maskRT, envRT; const HF = { type: T.HalfFloatType, depthBuffer: false }, prev = new T.Matrix4(), cur = new T.Matrix4(); let fresh = true;
   const run = (m, to) => { quad.material = m; ren.setRenderTarget(to); ren.render(qs, qc); };
-  const TIERS = [{ ratio: .8, taps: 5, grass: 0, map: 1024 }, { ratio: 1, taps: 8, grass: .3, map: 1024 }, { ratio: 1.25, taps: 11, grass: .6, map: 2048, ao: 1 }, { ratio: 1.6, taps: 15, grass: 1, map: 2048, ao: 1, mb: 1 }];
+  const TIERS = [{ ratio: .8, taps: 5, grass: 0, map: 1024 }, { ratio: 1, taps: 8, grass: .2, map: 1024 }, { ratio: 1.25, taps: 11, grass: .42, map: 2048, ao: 1 }, { ratio: 1.6, taps: 15, grass: .69, map: 2048, ao: 1, mb: 1 }, { ratio: 2, taps: 16, grass: 1, map: 2048, ao: 1, mb: 1 }];
   R.init = (r, sun) => { ren = r; R.sun = sun; ren.shadowMap.type = T.PCFShadowMap; ren.info.autoReset = true; };
   R.setTier = n => { R.tier = n; const t = TIERS[n]; ren.setPixelRatio(Math.min(devicePixelRatio || 1, t.ratio)); U.uTaps.value = t.taps; if (R.sun.shadow.mapSize.x !== t.map) { R.sun.shadow.mapSize.set(t.map, t.map); R.sun.shadow.map?.dispose(); R.sun.shadow.map = null; } if (grass) grass.geometry.instanceCount = GN * t.grass | 0; };
   R.size = () => {
@@ -210,7 +210,7 @@ const { MATS, matId, tintFor, makeMat, U, R } = (() => {
     U.uDisc.value = 0; const g = new T.PMREMGenerator(ren); envRT?.dispose(); envRT = g.fromScene(envScene, .02, .1, 500); g.dispose(); scene.environment = envRT.texture; U.uDisc.value = 1; fresh = true;
   };
   // grass: thousands of blades around the player, only where the ground is really grass
-  const GN = 11000; const maskMat = new T.ShaderMaterial({ vertexShader: 'attribute float mat;attribute vec3 color;varying vec3 c;flat varying float m;void main(){c=color;m=mat;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}', fragmentShader: `varying vec3 c;flat varying float m;void main(){gl_FragColor=vec4(c,abs(m-${idx.grass}.)<.5?1.:0.);}` });
+  const GN = 16000; const maskMat = new T.ShaderMaterial({ vertexShader: 'attribute float mat;attribute vec3 color;varying vec3 c;flat varying float m;void main(){c=color;m=mat;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}', fragmentShader: `varying vec3 c;flat varying float m;void main(){gl_FragColor=vec4(c,abs(m-${idx.grass}.)<.5?1.:0.);}` });
   R.ground = (g, scene) => {
     if (!grass) {
       const P = [], N = [], I = []; for (let b = 0; b < 6; b++) { const a = b * 2.4, x = Math.sin(a) * .16 * (b ? 1 : 0), z = Math.cos(a) * .16 * (b ? 1 : 0), c = Math.cos(a * 1.7), s = Math.sin(a * 1.7), h = .24 + (b * 37 % 10) * .017, o = P.length / 3; for (const [w, y, l] of [[-.028, 0, 0], [.028, 0, 0], [-.02, .55, .05], [.02, .55, .05], [0, 1, .15]]) { P.push(x + w * c + l * s, y * h, z - w * s + l * c); N.push(s, .6, c); } I.push(o, o + 1, o + 2, o + 2, o + 1, o + 3, o + 2, o + 3, o + 4); }

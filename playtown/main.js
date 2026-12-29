@@ -37,7 +37,11 @@ ren.shadowMap.enabled = true;
 const scene = G.scene = new T.Scene(), cam = new T.PerspectiveCamera(52, 1, .3, 400);
 const sun = new T.DirectionalLight(0xffc58a, 7.2); scene.add(sun, sun.target, R.sky, R.sea); const sea = R.sea, sky = R.sky;
 sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); Object.assign(sun.shadow.camera, { left: -26, right: 26, top: 26, bottom: -26, near: 1, far: 120 }); sun.shadow.bias = -.0006; sun.shadow.normalBias = .05;
-R.init(ren, sun); let tier = 3; try { tier = clamp(+(localStorage.getItem('playtown-look') ?? 3), 0, 3); } catch { } R.setTier(tier);
+R.init(ren, sun); 
+// 11-inch iPad Pros start on the sharpest level, everything else one below. A lower level found by the speed check
+// is kept for the day, then one step higher is tried again (Low Power Mode can make a fast iPad look slow).
+const BEST = navigator.maxTouchPoints > 1 && Math.min(screen.width, screen.height) === 834 && Math.max(screen.width, screen.height) >= 1194 ? 4 : 3, DAY = new Date().toDateString();
+let tier = BEST; try { const [q, day] = JSON.parse(localStorage.getItem('playtown-quality')) || [BEST, DAY]; tier = clamp(day === DAY ? q : q + 1, 0, BEST); } catch { } R.setTier(tier);
 // keep the shadow grid still while the sun follows the player, so edges don't shimmer
 const sx = new T.Vector3(), sy = new T.Vector3(), sp = new T.Vector3(); function aimSun(x, y, z) { const d = R.sunDir, g = 52 / sun.shadow.mapSize.x; sx.set(0, 1, 0).cross(d).normalize(); sy.copy(d).cross(sx); sp.set(x, y, z); const a = sp.dot(sx), b = sp.dot(sy); sp.addScaledVector(sx, Math.round(a / g) * g - a).addScaledVector(sy, Math.round(b / g) * g - b); sun.target.position.copy(sp); sun.position.copy(sp).addScaledVector(d, 60); }
 const blob = new T.Mesh(new T.CircleGeometry(.5, 20), new T.MeshBasicMaterial({ color: 0x1d1440, transparent: true, opacity: .3, depthWrite: false })); blob.rotation.x = -Math.PI / 2; scene.add(blob);
@@ -147,11 +151,12 @@ function tick(dt) {
   G.bits.update(dt); Snd.music($('win').hidden);
 }
 // If the device is struggling, step the picture quality down until it runs smoothly, and remember that for next time
-let slow = 0, frames = 0, warm = 0;
+let slow = 0, frames = 0, warm = 0, span = 0;
 function loop(ms) {
   requestAnimationFrame(loop); if (G.hold) return; const raw = (ms - was) / 1000; was = ms; const dt = clamp(raw, 0, .1); for (let left = dt; left > 1e-4;) { const d = Math.min(left, 1 / 40); tick(d); left -= d; } G.draw(dt);
-  if (raw > .3) { warm = 0; return; } if (warm++ < 25) return; frames++; if (raw > 1 / 42) slow++;
-  if (frames >= 80) { if (slow > 48 && tier > 0) { R.setTier(--tier); sizeUp(); warm = 0; try { localStorage.setItem('playtown-look', tier); } catch { } } frames = slow = 0; }
+  if (raw > 2) { warm = frames = slow = span = 0; return; } // the app was in the background
+  if ((warm += raw) < 1.5) return; frames++; span += raw; if (raw > 1 / 42) slow++;
+  if (frames >= 80 || (span > 3 && frames > 5)) { if (slow > frames * .6 && tier > 0) { R.setTier(--tier); sizeUp(); warm = 0; try { localStorage.setItem('playtown-quality', JSON.stringify([tier, DAY])); } catch { } } frames = slow = span = 0; }
 }
 G.tick = tick; G.draw = (dt = 0) => R.render(scene, cam, dt, world?.kart ? 10.5 : (world?.dist || 8.2) + .6); G.R = R; G.me = me; G.data = () => save; Object.defineProperty(G, 'world', { get: () => world });
 
