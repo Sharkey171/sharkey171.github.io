@@ -1,6 +1,6 @@
 // Engine: geometry kit, characters, sound, speech, particles, input, physics
 // The player's first name comes from the link (…/playtown/#Name), stays on the device and is not stored in this code
-const PLAYER = (() => { const ok = s => (s || '').replace(/[^\p{L}' -]/gu, '').trim().slice(0, 14); let n = ''; try { n = ok(decodeURIComponent(location.hash.slice(1))); if (n) localStorage.setItem('playtown-name', n); else n = ok(localStorage.getItem('playtown-name')); } catch { } return n; })();
+const PLAYER = (() => { const ok = s => (s || '').replace(/[^\p{L}' -]/gu, '').trim().slice(0, 14); let n = ''; try { n = ok(decodeURIComponent(location.hash.slice(1))); if (n) localStorage.setItem('playtown-name', n); else n = ok(localStorage.getItem('playtown-name')); } catch { } return n || ok(window.PLAYER_NAME); })();
 const TITLE = PLAYER ? PLAYER + (/s$/i.test(PLAYER) ? "' " : "'s ") + 'Playtown' : 'Playtown';
 const T = THREE, TAU = Math.PI * 2;
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), lerp = (a, b, k) => a + (b - a) * k;
@@ -36,14 +36,22 @@ function extr(key, draw, depth) {
 const star = () => extr('star', s => { for (let i = 0; i < 10; i++) { const a = i * Math.PI / 5, r = i % 2 ? .27 : .56; s[i ? 'lineTo' : 'moveTo'](Math.sin(a) * r, Math.cos(a) * r); } s.closePath(); }, .16);
 const heart = () => extr('heart', s => { s.moveTo(0, -.5); s.bezierCurveTo(-.95, .1, -.5, .75, 0, .3); s.bezierCurveTo(.5, .75, .95, .1, 0, -.5); }, .16);
 
-const solidMat = new T.MeshLambertMaterial({ vertexColors: true });
-const glowMat = new T.MeshBasicMaterial({ vertexColors: true });
+const solidMat = makeMat(), leafMat = makeMat('LEAF');
+const glowMat = new T.MeshBasicMaterial({ vertexColors: true, color: new T.Color(1.5, 1.5, 1.5) });
 // Kit collects coloured shapes and bakes them into one mesh, so big scenes stay quick on an iPad
 class Kit {
-  constructor() { this.parts = []; this.solids = []; }
+  constructor() { this.parts = []; this.solids = []; this.leaves = []; }
+  use(m, force) { this.m = m; this.force = force ? m : null; return this; } // surface for the shapes that follow
   add(geo, color, x = 0, y = 0, z = 0, o = {}) {
     const m = new T.Matrix4().compose(new T.Vector3(x, y, z), new T.Quaternion().setFromEuler(new T.Euler(o.rx || 0, o.ry || 0, o.rz || 0)), new T.Vector3(o.sx || o.s || 1, o.sy || o.s || 1, o.sz || o.s || 1));
-    this.parts.push({ geo, m, c: new T.Color(color) }); return this;
+    const id = matId(color, o, this); this.parts.push({ geo, m, id, c: tintFor(new T.Color(color), id) }); return this;
+  }
+  // scatter real leaves over a box-shaped hedge or tree top
+  leafy(x, y, z, w, h, d, color, n, size = .32) {
+    const id = matId(0, { m: 'leaf' }, this), q = new T.Quaternion(), e = new T.Vector3(), Z = new T.Vector3(0, 0, 1), up = new T.Vector3(); const A = [h * d, h * d, w * d, w * d * .3, w * h, w * h], tot = A.reduce((a, b) => a + b);
+    for (let i = 0; i < n; i++) { let r = Math.random() * tot, f = 0; while ((r -= A[f]) > 0 && f < 5) f++; const a = Math.random() - .5, b = Math.random() - .5, s = f % 2 ? -1 : 1, p = f < 2 ? [s * .5, a, b] : f < 4 ? [a, s * .5, b] : [a, b, s * .5]; e.set(f < 2 ? s : 0, f > 1 && f < 4 ? s : 0, f > 3 ? s : 0).add(up.set(rand(-1.3, 1.3), rand(-.6, 1.3), rand(-1.3, 1.3))).normalize(); q.setFromUnitVectors(Z, e); q.multiply(new T.Quaternion().setFromAxisAngle(Z, rand(0, TAU)));
+      const k = 1.03 - .15 * (Math.abs(a) + Math.abs(b)); this.leaves.push({ p: [x + p[0] * w * k, y + h / 2 + p[1] * h * k, z + p[2] * d * k, size * rand(.7, 1.3)], q: q.toArray(), c: tintFor(new T.Color(color), id).multiplyScalar(rand(.75, 1.35)) }); }
+    return this;
   }
   // y is the bottom of the box
   box(x, y, z, w, h, d, color, o = {}) {
@@ -55,21 +63,27 @@ class Kit {
   mesh(glow) {
     let nv = 0, ni = 0;
     for (const { geo } of this.parts) { nv += geo.attributes.position.count; ni += geo.index ? geo.index.count : geo.attributes.position.count; }
-    const P = new Float32Array(nv * 3), N = new Float32Array(nv * 3), C = new Float32Array(nv * 3), I = new Uint32Array(ni), v = new T.Vector3(), nm = new T.Matrix3();
+    const P = new Float32Array(nv * 3), N = new Float32Array(nv * 3), C = new Float32Array(nv * 3), A = new Float32Array(nv), I = new Uint32Array(ni), v = new T.Vector3(), nm = new T.Matrix3();
     let o = 0, q = 0;
-    for (const { geo, m, c } of this.parts) {
+    for (const { geo, m, c, id } of this.parts) {
       const p = geo.attributes.position, n = geo.attributes.normal; nm.getNormalMatrix(m);
       for (let i = 0; i < p.count; i++) {
         v.fromBufferAttribute(p, i).applyMatrix4(m).toArray(P, (o + i) * 3);
         v.fromBufferAttribute(n, i).applyMatrix3(nm).normalize().toArray(N, (o + i) * 3);
-        c.toArray(C, (o + i) * 3);
+        c.toArray(C, (o + i) * 3); A[o + i] = id;
       }
       if (geo.index) for (let i = 0; i < geo.index.count; i++) I[q++] = geo.index.getX(i) + o; else for (let i = 0; i < p.count; i++) I[q++] = i + o;
       o += p.count;
     }
     const g = new T.BufferGeometry();
-    g.setAttribute('position', new T.BufferAttribute(P, 3)); g.setAttribute('normal', new T.BufferAttribute(N, 3)); g.setAttribute('color', new T.BufferAttribute(C, 3)); g.setIndex(new T.BufferAttribute(I, 1));
+    g.setAttribute('position', new T.BufferAttribute(P, 3)); g.setAttribute('normal', new T.BufferAttribute(N, 3)); g.setAttribute('color', new T.BufferAttribute(C, 3)); g.setAttribute('mat', new T.BufferAttribute(A, 1)); g.setIndex(new T.BufferAttribute(I, 1));
     const mesh = new T.Mesh(g, glow ? glowMat : solidMat); mesh.castShadow = mesh.receiveShadow = !glow; mesh.userData.own = true;
+    if (this.leaves.length) {
+      const L = this.leaves, n = L.length, q = new T.InstancedBufferGeometry(), at = (k, w) => { const f = new Float32Array(n * w); return [f, new T.InstancedBufferAttribute(f, w), k]; };
+      q.setAttribute('position', new T.Float32BufferAttribute([0, 0, 0, .34, .5, .1, 0, 1, 0, -.34, .5, .1], 3)); q.setAttribute('normal', new T.Float32BufferAttribute([0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1], 3)); q.setIndex([0, 1, 2, 0, 2, 3]);
+      const [p, pa] = at('', 4), [r, ra] = at('', 4), [c, ca] = at('', 3), [m, ma] = at('', 1); L.forEach((l, i) => { p.set(l.p, i * 4); r.set(l.q, i * 4); l.c.toArray(c, i * 3); m[i] = matId(0, { m: 'leaf' }, this); }); q.setAttribute('iP', pa); q.setAttribute('iQ', ra); q.setAttribute('color', ca); q.setAttribute('mat', ma);
+      const lm = new T.Mesh(q, leafMat); lm.frustumCulled = false; lm.receiveShadow = true; lm.userData.own = true; mesh.add(lm);
+    }
     return mesh;
   }
 }
@@ -107,6 +121,7 @@ const HATS = {
   space(k) { k.add(tor(.6, .09), 0xffffff, 0, .22, .08); k.box(-.56, .1, 0, .16, .4, .4, 0xff8a2b); k.box(.56, .1, 0, .16, .4, .4, 0xff8a2b); k.box(0, .7, -.05, 1.06, .2, .9, 0xffffff, { r: .1 }); },
   santa(k) { k.add(tor(.42, .13), 0xffffff, 0, .78, 0, { rx: Math.PI / 2 }); k.add(cyl(.08, .42, .75, 18), 0xf0303f, .06, 1.13, -.05, { rz: -.2 }); k.add(sph(.15), 0xffffff, .18, 1.52, -.05); }
 };
+const HATM = { flower: 'petal', crown: 'metal', space: 'plastic', unicorn: 'hair' };
 const BACKS = {
   none() { }, bag(k) { k.box(0, .02, -.42, .6, .62, .3, 0xff8a2b, { r: .12 }); k.box(0, .06, -.6, .42, .26, .12, 0xffcc22, { r: .06 }); },
   cape(k) { k.box(0, -.42, -.36, .86, 1.12, .08, 0xf0303f, { r: .04, rx: .12 }); k.box(0, .6, -.2, .84, .12, .3, 0xffcc22); },
@@ -115,15 +130,15 @@ const BACKS = {
 };
 const PETS = {
   none() { },
-  puppy(k) { quad(k, 0xc98a4b, 0xf3dcb8); for (const s of [-1, 1]) k.box(s * .3, .52, .3, .13, .4, .2, 0x7a4a24, { r: .06 }); },
-  kitty(k) { quad(k, 0xff9d3c, 0xffe3bd); for (const s of [-1, 1]) k.add(cyl(0, .13, .24, 4), 0xff9d3c, s * .18, 1.03, .3); },
-  bunny(k) { quad(k, 0xffffff, 0xffe1ee); for (const s of [-1, 1]) k.box(s * .13, .88, .28, .13, .5, .1, 0xffffff, { r: .05 }); },
-  penguin(k) { k.box(0, .05, 0, .55, .85, .48, 0x2c3560, { r: .2 }); k.box(0, .08, .12, .42, .52, .3, 0xffffff, { r: .14 }); eyes(k, .72, .25, .1); k.add(cyl(0, .1, .2, 8), 0xffa020, 0, .62, .32, { rx: Math.PI / 2 }); for (const s of [-1, 1]) { k.box(s * .32, .3, 0, .1, .42, .24, 0x2c3560, { r: .05, rz: s * .25 }); k.box(s * .14, 0, .1, .2, .08, .3, 0xffa020); } },
-  robot(k) { k.box(0, .12, 0, .6, .45, .5, 0x9fb4d6, { r: .08 }); k.box(0, .58, .03, .7, .46, .55, 0xe8eefb, { r: .1 }); k.box(0, .66, .28, .54, .28, .08, 0x25305c, { r: .06 }); for (const s of [-1, 1]) { k.add(sph(.07, 8, 6), 0x46f0d0, s * .14, .81, .34); k.add(cyl(.13, .13, .12), 0x33305a, s * .26, .12, 0, { rz: Math.PI / 2 }); } k.add(cyl(.02, .02, .2, 6), 0x33305a, 0, 1.12, 0); k.add(sph(.08, 8, 6), 0xff4d5e, 0, 1.24, 0); },
-  dragon(k) { quad(k, 0x46c96b, 0xfff0a8); for (const s of [-1, 1]) { k.add(sph(.3), 0x8a5cff, s * .42, .7, -.1, { sy: .8, sx: .9, sz: .2, rz: s * .5 }); k.add(cyl(0, .06, .2, 6), 0xffcc22, s * .15, 1.05, .25); } for (let i = 0; i < 3; i++) k.add(cyl(0, .09, .2, 4), 0xffcc22, 0, .67, .02 - i * .2); }
+  puppy(k) { k.use('fur', 1); quad(k, 0xc98a4b, 0xf3dcb8); for (const s of [-1, 1]) k.box(s * .3, .52, .3, .13, .4, .2, 0x7a4a24, { r: .06 }); },
+  kitty(k) { k.use('fur', 1); quad(k, 0xff9d3c, 0xffe3bd); for (const s of [-1, 1]) k.add(cyl(0, .13, .24, 4), 0xff9d3c, s * .18, 1.03, .3); },
+  bunny(k) { k.use('fur', 1); quad(k, 0xffffff, 0xffe1ee); for (const s of [-1, 1]) k.box(s * .13, .88, .28, .13, .5, .1, 0xffffff, { r: .05 }); },
+  penguin(k) { k.use('fur', 1); k.box(0, .05, 0, .55, .85, .48, 0x2c3560, { r: .2 }); k.box(0, .08, .12, .42, .52, .3, 0xffffff, { r: .14 }); eyes(k, .72, .25, .1); k.add(cyl(0, .1, .2, 8), 0xffa020, 0, .62, .32, { rx: Math.PI / 2 }); for (const s of [-1, 1]) { k.box(s * .32, .3, 0, .1, .42, .24, 0x2c3560, { r: .05, rz: s * .25 }); k.box(s * .14, 0, .1, .2, .08, .3, 0xffa020); } },
+  robot(k) { k.use('metal'); k.box(0, .12, 0, .6, .45, .5, 0x9fb4d6, { r: .08 }); k.box(0, .58, .03, .7, .46, .55, 0xe8eefb, { r: .1 }); k.box(0, .66, .28, .54, .28, .08, 0x25305c, { r: .06 }); for (const s of [-1, 1]) { k.add(sph(.07, 8, 6), 0x46f0d0, s * .14, .81, .34); k.add(cyl(.13, .13, .12), 0x33305a, s * .26, .12, 0, { rz: Math.PI / 2 }); } k.add(cyl(.02, .02, .2, 6), 0x33305a, 0, 1.12, 0); k.add(sph(.08, 8, 6), 0xff4d5e, 0, 1.24, 0); },
+  dragon(k) { k.use('skin', 1); quad(k, 0x46c96b, 0xfff0a8); for (const s of [-1, 1]) { k.add(sph(.3), 0x8a5cff, s * .42, .7, -.1, { sy: .8, sx: .9, sz: .2, rz: s * .5 }); k.add(cyl(0, .06, .2, 6), 0xffcc22, s * .15, 1.05, .25); } for (let i = 0; i < 3; i++) k.add(cyl(0, .09, .2, 4), 0xffcc22, 0, .67, .02 - i * .2); }
 };
-function eyes(k, y, z, x) { for (const s of [-1, 1]) { k.add(sph(.075, 10, 8), 0x211a35, s * x, y, z, { sz: .5, sy: 1.25 }); k.add(sph(.026, 6, 5), 0xffffff, s * x + .02, y + .035, z + .034); } }
-function quad(k, c, belly) { k.box(0, .16, -.08, .5, .44, .72, c, { r: .16 }); k.box(0, .46, .3, .58, .5, .46, c, { r: .16 }); k.box(0, .5, .5, .3, .2, .14, belly, { r: .07 }); eyes(k, .78, .53, .15); k.add(sph(.05, 8, 6), 0x33203a, 0, .67, .58); for (const x of [-.16, .16]) for (const z of [-.32, .16]) k.box(x, 0, z, .16, .22, .16, belly, { r: .06 }); k.box(0, .42, -.5, .13, .38, .13, c, { r: .06, rx: -.4 }); }
+function eyes(k, y, z, x) { for (const s of [-1, 1]) { k.add(sph(.075, 10, 8), 0x211a35, s * x, y, z, { sz: .5, sy: 1.25, m: 'gloss' }); k.add(sph(.026, 6, 5), 0xffffff, s * x + .02, y + .035, z + .034, { m: 'bulb' }); } }
+function quad(k, c, belly) { k.box(0, .16, -.08, .5, .44, .72, c, { r: .16 }); k.box(0, .46, .3, .58, .5, .46, c, { r: .16 }); k.box(0, .5, .5, .3, .2, .14, belly, { r: .07 }); eyes(k, .78, .53, .15); k.add(sph(.05, 8, 6), 0x33203a, 0, .67, .58, { m: 'gloss' }); for (const x of [-.16, .16]) for (const z of [-.32, .16]) k.box(x, 0, z, .16, .22, .16, belly, { r: .06 }); k.box(0, .42, -.5, .13, .38, .13, c, { r: .06, rx: -.4 }); }
 
 const DEFAULT_LOOK = { skin: 0xffdcc0, hair: 'long', hairc: 0x9a5a2c, top: 0xff6bc1, legs: 0x3b82ff, skirt: false, hat: 'bow', back: 'none', pet: 'puppy' };
 class Avatar {
@@ -131,21 +146,21 @@ class Avatar {
   build() {
     const L = this.look; dispose(this.g); this.g.clear();
     const limb = (x, y, z, f) => { const p = new T.Group(); p.position.set(x, y, z); p.add(make(f)); this.g.add(p); return p; };
-    this.legL = limb(-.2, .55, 0, k => { k.box(0, -.4, 0, .34, .44, .38, L.skirt ? L.skin : L.legs, { r: .08 }); k.box(0, -.55, .05, .37, .2, .48, 0xffffff, { r: .08 }); });
-    this.legR = limb(.2, .55, 0, k => { k.box(0, -.4, 0, .34, .44, .38, L.skirt ? L.skin : L.legs, { r: .08 }); k.box(0, -.55, .05, .37, .2, .48, 0xffffff, { r: .08 }); });
+    this.legL = limb(-.2, .55, 0, k => { k.box(0, -.4, 0, .34, .44, .38, L.skirt ? L.skin : L.legs, { r: .08, m: L.skirt ? 'skin' : 'fabric' }); k.box(0, -.55, .05, .37, .2, .48, 0xffffff, { r: .08 }); });
+    this.legR = limb(.2, .55, 0, k => { k.box(0, -.4, 0, .34, .44, .38, L.skirt ? L.skin : L.legs, { r: .08, m: L.skirt ? 'skin' : 'fabric' }); k.box(0, -.55, .05, .37, .2, .48, 0xffffff, { r: .08 }); });
     this.body = limb(0, .52, 0, k => {
-      k.box(0, 0, 0, .8, .7, .5, L.top, { r: .13 });
+      k.use('fabric', 1); k.box(0, 0, 0, .8, .7, .5, L.top, { r: .13 });
       if (L.skirt) k.add(cyl(.38, .62, .42, 16), L.legs, 0, .02, 0, { sz: .8 }); else k.box(0, -.04, 0, .78, .18, .48, L.legs, { r: .06 });
-      k.add(star(), L.top === 0xffcc22 ? 0xff4d9d : 0xffe14d, 0, .42, .24, { s: .3 });
+      k.add(star(), L.top === 0xffcc22 ? 0xff4d9d : 0xffe14d, 0, .42, .24, { s: .3, m: 'plastic' }); k.use(L.back === 'jet' ? 'metal' : L.back === 'wings' ? 'petal' : 'fabric');
       BACKS[L.back](k);
     });
-    this.armL = limb(-.5, 1.12, 0, k => { k.box(0, -.34, 0, .25, .42, .3, L.top, { r: .1 }); k.box(0, -.56, 0, .23, .28, .27, L.skin, { r: .1 }); });
-    this.armR = limb(.5, 1.12, 0, k => { k.box(0, -.34, 0, .25, .42, .3, L.top, { r: .1 }); k.box(0, -.56, 0, .23, .28, .27, L.skin, { r: .1 }); });
+    this.armL = limb(-.5, 1.12, 0, k => { k.box(0, -.34, 0, .25, .42, .3, L.top, { r: .1, m: 'fabric' }); k.box(0, -.56, 0, .23, .28, .27, L.skin, { r: .1, m: 'skin' }); });
+    this.armR = limb(.5, 1.12, 0, k => { k.box(0, -.34, 0, .25, .42, .3, L.top, { r: .1, m: 'fabric' }); k.box(0, -.56, 0, .23, .28, .27, L.skin, { r: .1, m: 'skin' }); });
     this.head = limb(0, 1.22, 0, k => {
-      k.box(0, 0, 0, .86, .78, .78, L.skin, { r: .2 }); eyes(k, .4, .385, .19);
+      k.box(0, 0, 0, .86, .78, .78, L.skin, { r: .2, m: 'skin' }); eyes(k, .4, .385, .19);
       k.add(tor(.13, .026, Math.PI), 0x8c3040, 0, .25, .385, { rx: Math.PI });
-      for (const s of [-1, 1]) k.add(sph(.085, 8, 6), 0xff9c9c, s * .3, .25, .355, { sz: .4, sy: .7 });
-      HAIR[L.hair](k, L.hairc); HATS[L.hat](k);
+      for (const s of [-1, 1]) k.add(sph(.085, 8, 6), 0xff9c9c, s * .3, .25, .355, { sz: .4, sy: .7, m: 'skin' });
+      k.use('hair', 1); HAIR[L.hair](k, L.hairc); k.use(HATM[L.hat] || 'fabric'); HATS[L.hat](k);
     });
   }
   // mode: walk | air | sit | dance | wave | cheer

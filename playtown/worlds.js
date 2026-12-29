@@ -2,17 +2,17 @@
 const now = new Date(), XMAS = (now.getMonth() === 11) || (now.getMonth() === 0 && now.getDate() <= 6);
 const near = (a, x, z) => Math.hypot(a.x - x, a.z - z);
 const P = {
-  tree(k, x, z, s = 1, c = pick([0x3cc468, 0x2fae5e, 0x67d25a])) { k.box(x, 0, z, .5 * s, 1.5 * s, .5 * s, 0x9b6238, { r: .1, solid: 1 }); k.box(x, 1.2 * s, z, 2.3 * s, 1.5 * s, 2.3 * s, c, { r: .35 }); k.box(x, 2.4 * s, z, 1.6 * s, 1.1 * s, 1.6 * s, new T.Color(c).offsetHSL(.01, 0, .05), { r: .3 }); if (XMAS) k.box(x, 3.4 * s, z, 1.3 * s, .22, 1.3 * s, 0xffffff, { r: .1 }); },
-  bush(k, x, z, s = 1, c = 0x43c96a) { k.box(x, 0, z, 1.9 * s, 1.5 * s, 1.1 * s, c, { r: .4, solid: 1 }); for (let i = 0; i < 4; i++) k.add(sph(.12, 8, 6), RAINBOW[(i * 3 + (x | 0) + 70) % 7], x + (i - 1.5) * .42 * s, .5 * s + (i % 2) * .5, z + .55 * s); },
+  tree(k, x, z, s = 1, c = pick([0x3cc468, 0x2fae5e, 0x67d25a])) { k.box(x, 0, z, .5 * s, 1.5 * s, .5 * s, 0x9b6238, { r: .1, solid: 1 }); k.box(x, 1.2 * s, z, 2.3 * s, 1.5 * s, 2.3 * s, c, { r: .35, m: 'leaf' }); k.box(x, 2.4 * s, z, 1.6 * s, 1.1 * s, 1.6 * s, new T.Color(c).offsetHSL(.01, 0, .05), { r: .3, m: 'leaf' }); k.leafy(x, 1.2 * s, z, 2.35 * s, 1.5 * s, 2.35 * s, c, P.few ? 130 : 420).leafy(x, 2.4 * s, z, 1.65 * s, 1.1 * s, 1.65 * s, c, P.few ? 70 : 220); if (XMAS) k.box(x, 3.4 * s, z, 1.3 * s, .22, 1.3 * s, 0xffffff, { r: .1, m: 'snow' }); },
+  bush(k, x, z, s = 1, c = 0x43c96a) { k.box(x, 0, z, 1.9 * s, 1.5 * s, 1.1 * s, c, { r: .4, solid: 1, m: 'leaf' }); k.leafy(x, 0, z, 1.95 * s, 1.5 * s, 1.15 * s, c, 420, .24); for (let i = 0; i < 4; i++) k.add(sph(.12, 8, 6), RAINBOW[(i * 3 + (x | 0) + 70) % 7], x + (i - 1.5) * .42 * s, .5 * s + (i % 2) * .5, z + .55 * s); },
   house(k, x, z, c, roof, face = 1) {
-    k.box(x, 0, z, 5, 3.2, 4.4, c, { r: .15, solid: 1 }); k.box(x, 3.1, z, 5.6, .5, 5, roof, { r: .15 }); k.box(x, 3.55, z, 4.2, .6, 3.8, roof, { r: .15 }); k.box(x, 4.1, z, 2.7, .55, 2.5, roof, { r: .15 }); k.box(x + 1.4, 3.9, z - .5, .6, 1.4, .6, 0xffffff);
-    k.box(x, 0, z + face * 2.2, 1.2, 2.1, .2, 0xffffff); k.box(x, .05, z + face * 2.27, .95, 1.9, .2, roof); k.add(sph(.08), 0xffd02e, x + .3, 1, z + face * 2.4);
+    k.box(x, 0, z, 5, 3.2, 4.4, c, { r: .15, solid: 1, m: 'plaster' }); k.box(x, 3.1, z, 5.6, .5, 5, roof, { r: .15, m: 'shingle' }); k.box(x, 3.55, z, 4.2, .6, 3.8, roof, { r: .15, m: 'shingle' }); k.box(x, 4.1, z, 2.7, .55, 2.5, roof, { r: .15, m: 'shingle' }); k.box(x + 1.4, 3.9, z - .5, .6, 1.4, .6, 0xffffff, { m: 'plaster' });
+    k.box(x, 0, z + face * 2.2, 1.2, 2.1, .2, 0xffffff); k.box(x, .05, z + face * 2.27, .95, 1.9, .2, roof, { m: 'paintwood' }); k.add(sph(.08), 0xffd02e, x + .3, 1, z + face * 2.4);
     for (const s of [-1, 1]) { k.box(x + s * 1.6, 1.15, z + face * 2.2, 1.1, 1.1, .16, 0xffffff); k.box(x + s * 1.6, 1.25, z + face * 2.25, .9, .9, .16, 0x9fe4ff, { r: .05 }); k.box(x + s * 1.6, .85, z + face * 2.4, 1.2, .3, .35, 0xff8a2b, { r: .08 }); }
-    if (XMAS) k.box(x, 4.6, z, 2.5, .18, 2.3, 0xffffff);
+    if (XMAS) k.box(x, 4.6, z, 2.5, .18, 2.3, 0xffffff, { m: 'snow' });
   },
   lamp(k, x, z) { k.box(x, 0, z, .22, 2.8, .22, 0x4a3f7a, { solid: 1 }); k.add(sph(.36), 0xfff0b0, x, 3, z); },
   island(k, r, c, sand = 0xffe3a1) { k.add(cyl(r, r + 1.5, 2, 48), sand, 0, -1.25, 0); k.add(cyl(r - 1.6, r - 1.4, 1, 48), c, 0, -.5, 0); k.solid(0, -3, 0, r * 2 + 4, 3, r * 2 + 4); },
-  cloud(k, x, y, z, s = 1) { k.box(x, y, z, 5 * s, 1.6 * s, 2.4 * s, 0xffffff, { r: .7 }); k.box(x + .5 * s, y + .8 * s, z, 2.6 * s, 1.7 * s, 2 * s, 0xffffff, { r: .7 }); }
+  cloud(k, x, y, z, s = 1) { if (!P.puffy) return; k.use('cloud'); k.box(x, y, z, 5 * s, 1.6 * s, 2.4 * s, 0xffffff, { r: .7 }); k.box(x + .5 * s, y + .8 * s, z, 2.6 * s, 1.7 * s, 2 * s, 0xffffff, { r: .7 }); k.use(null); }
 };
 const icons = {
   climb(k) { RAINBOW.slice(0, 4).forEach((c, i) => k.box(-1.05 + i * .7, 0, 0, .7, .5 + i * .45, .8, c)); k.add(star(), 0xffd02e, 1.05, 2.4, 0, { s: .9 }); },
@@ -22,7 +22,7 @@ const icons = {
   race(k) { kartShape(k, 0xff4d5e, 0xffd02e); },
   dress(k) { k.box(0, 0, 0, 1.1, 1.1, .6, 0xff6bc1, { r: .14 }); for (const s of [-1, 1]) k.box(s * .72, .5, 0, .6, .5, .5, 0xff6bc1, { r: .14, rz: s * .5 }); k.add(star(), 0xffd02e, 0, .55, .3, { s: .55 }); k.add(cyl(.5, .45, .3, 20), 0xffc21a, 0, 1.65, 0); for (let i = 0; i < 6; i++) k.add(cyl(0, .15, .35, 6), 0xffc21a, Math.sin(i * 1.047) * .42, 1.95, Math.cos(i * 1.047) * .42); }
 };
-function kartShape(k, c, c2) { k.box(0, .22, 0, 1.2, .42, 2.1, c, { r: .16 }); k.box(0, .3, 1.05, 1.0, .3, .5, c2, { r: .12 }); k.box(0, .6, -.75, .9, .7, .25, c2, { r: .1 }); k.box(0, .55, -1.1, 1.4, .14, .4, c2); for (const x of [-.72, .72]) for (const z of [-.7, .75]) { k.add(cyl(.36, .36, .34, 14), 0x2d2845, x, .36, z, { rz: Math.PI / 2 }); k.add(cyl(.17, .17, .38, 10), 0xffffff, x, .36, z, { rz: Math.PI / 2 }); } k.add(tor(.2, .05), 0x2d2845, 0, .92, .35, { rx: -.6 }); }
+function kartShape(k, c, c2) { k.use('car'); k.box(0, .22, 0, 1.2, .42, 2.1, c, { r: .16 }); k.box(0, .3, 1.05, 1.0, .3, .5, c2, { r: .12 }); k.box(0, .6, -.75, .9, .7, .25, c2, { r: .1 }); k.box(0, .55, -1.1, 1.4, .14, .4, c2); for (const x of [-.72, .72]) for (const z of [-.7, .75]) { k.add(cyl(.36, .36, .34, 14), 0x2d2845, x, .36, z, { rz: Math.PI / 2 }); k.add(cyl(.17, .17, .38, 10), 0xffffff, x, .36, z, { rz: Math.PI / 2 }); } k.add(tor(.2, .05), 0x2d2845, 0, .92, .35, { rx: -.6 }); }
 const PLACES = [
   { id: 'town', name: 'Town', c: 0x22b8c9, tip: 'Welcome to town! Walk into a rainbow door to play a game.' },
   { id: 'climb', name: 'Rainbow Climb', c: 0xff4d5e, tip: 'Jump up the rainbow blocks, all the way to the big star!' },
@@ -50,7 +50,7 @@ W.town = () => {
   const spin = [], doors = [], games = [...PLACES.slice(1), { id: 'dress', name: 'Dress Up', c: 0x22b8c9 }];
   games.forEach((pl, i) => {
     const a = [-1.5, -.95, -.42, .42, .95, 1.5][i], x = Math.sin(a) * 21, z = -Math.cos(a) * 21 + 2, d = new T.Group(); d.position.set(x, 0, z); d.rotation.y = -a;
-    for (let j = 1; j < 9; j++) { const q = j / 9; k.box(x * q, .0, (z) * q, 2.3, .1, 1.7, j % 2 ? pl.c : 0xffffff, { r: .05, ry: -a }); }
+    for (let j = 1; j < 9; j++) { const q = j / 9; k.box(x * q, .0, (z) * q, 2.3, .1, 1.7, j % 2 ? pl.c : 0xffffff, { r: .05, ry: -a, m: 'paintstone' }); }
     d.add(make(q => { for (let b = 0; b < 3; b++) q.add(tor(2.35 + b * .34, .19, Math.PI), RAINBOW[[0, 2, 4][b]], 0, 1.4, 0); for (const s of [-1, 1]) q.box(s * 2.7, 0, 0, 1.25, 1.5, 1, pl.c); }));
     const glow = make(q => q.add(cyl(2.2, 2.2, .1, 36), pl.c, 0, 1.4, -.1, { rx: Math.PI / 2 }).add(cyl(1.6, 1.6, .1, 36), new T.Color(pl.c).lerp(new T.Color(0xffffff), .45), 0, 1.4, -.05, { rx: Math.PI / 2 }).add(cyl(.9, .9, .1, 36), 0xffffff, 0, 1.4, 0, { rx: Math.PI / 2 }), 1); d.add(glow);
     const ic = make(icons[pl.id]); ic.position.y = 5; d.add(ic); spin.push(ic);
@@ -59,8 +59,8 @@ W.town = () => {
   });
   // middle of town
   if (XMAS) {
-    k.box(0, 0, 0, 1, 1.6, 1, 0x9b6238, { solid: 1 }); for (let i = 0; i < 4; i++) k.add(cyl(.35, 3.1 - i * .65, 2.4, 20), [0x1f9e55, 0x27b061][i % 2], 0, 2.4 + i * 1.5, 0);
-    for (let i = 0; i < 46; i++) { const h = i / 46, a = i * 1.15, r = 2.35 * (1 - h) + .3; k.add(sph(.2, 8, 6), RAINBOW[i % 7], Math.sin(a) * r, 1.6 + h * 6, Math.cos(a) * r); } k.solid(0, 0, 0, 3.4, 5, 3.4);
+    k.box(0, 0, 0, 1, 1.6, 1, 0x9b6238, { solid: 1 }); for (let i = 0; i < 4; i++) k.add(cyl(.35, 3.1 - i * .65, 2.4, 20), [0x1f9e55, 0x27b061][i % 2], 0, 2.4 + i * 1.5, 0, { m: 'leaf' }); for (let i = 0; i < 4; i++) for (let j = 0; j < 9; j++) { const rr = (3.1 - i * .65) * (1 - j / 10), a = 0; k.leafy(0, 1.2 + i * 1.5 + j * .22, 0, rr * 1.5, .25, rr * 1.5, 0x1f9e55, 60 - j * 5, .3); }
+    for (let i = 0; i < 46; i++) { const h = i / 46, a = i * 1.15, r = 2.35 * (1 - h) + .3; k.add(sph(.2, 14, 10), RAINBOW[i % 7], Math.sin(a) * r, 1.6 + h * 6, Math.cos(a) * r, { m: i % 3 ? 'gloss' : 'bulb' }); } k.solid(0, 0, 0, 3.4, 5, 3.4);
     const st = make(q => q.add(star(), 0xffd02e, 0, 0, 0, { s: 1.7 }), 1); st.position.y = 8.9; g.add(st); spin.push(st);
     [[-3, 2.6, 0xff4d5e, 0xffd02e], [3, 2.4, 0x3b82ff, 0xffffff], [-3.4, -1.6, 0x8a5cff, 0xff9ac9], [2.8, -2.4, 0x3ecf6b, 0xff4d5e]].forEach(([x, z, c, c2]) => { k.box(x, 0, z, 1.3, 1.1, 1.3, c, { solid: 1 }); k.box(x, 0, z, .3, 1.15, 1.36, c2); k.box(x, 0, z, 1.36, 1.15, .3, c2); });
   } else { k.add(cyl(3.2, 3.4, .8, 28), 0xffffff, 0, .4, 0); k.add(cyl(2.8, 2.8, .1, 28), 0x55cdf5, 0, .8, 0); k.box(0, .5, 0, .9, 2, .9, 0xffffff); k.add(cyl(1.5, 1.2, .3, 20), 0xffffff, 0, 2.4, 0); k.add(star(), 0xffd02e, 0, 3.2, 0); k.solid(0, 0, 0, 5.4, 1, 5.4); }
@@ -68,12 +68,13 @@ W.town = () => {
   P.house(k, -27, 12, 0xffb3d1, 0xe8436f); P.house(k, 27, 12, 0xbfe3ff, 0x3b82ff); P.house(k, -20, 25, 0xfff0a8, 0xff8a2b, -1); P.house(k, 20, 25, 0xd9c9ff, 0x7b4dff, -1);
   const r = seeded(7); for (let i = 0; i < 26; i++) { const a = i / 26 * TAU + r() * .1, q = 34 + r() * 3; P.tree(k, Math.sin(a) * q, Math.cos(a) * q, .9 + r() * .6); }
   for (const [x, z] of [[-8, 6], [8, 6], [-8, -7], [8, -7]]) P.lamp(k, x, z);
-  for (let i = 0; i < 40; i++) { const a = r() * TAU, q = 11 + r() * 20, x = Math.sin(a) * q, z = Math.cos(a) * q; if (z < 2) continue; k.add(cyl(.03, .03, .35, 5), 0x2f9e4f, x, .17, z); k.add(sph(.14, 8, 6), RAINBOW[i % 7], x, .4, z); }
+  for (let i = 0; i < 40; i++) { const a = r() * TAU, q = 11 + r() * 20, x = Math.sin(a) * q, z = Math.cos(a) * q; if (z < 2) continue; k.add(cyl(.03, .03, .35, 5), 0x2f9e4f, x, .17, z); k.add(sph(.14, 8, 6), RAINBOW[i % 7], x, .4, z, { m: 'petal' }); }
   for (let i = 0; i < 9; i++) P.cloud(k, Math.sin(i * .7) * 62, 13 + i % 3 * 4, -Math.cos(i * .7) * 62, 1.3);
   g.add(k.mesh());
   const pals = Array.from({ length: 5 }, (_, i) => new Friend(g, rand(-9, 9), 8 + rand(0, 6), null, NAMES[i])); let chat = 6;
   const cs = coins(g, [...Array(10)].map((_, i) => [Math.sin(i * .628) * 12, 1, Math.cos(i * .628) * 12]).concat([[-9, 5, 13], [0, 5, 17], [9, 5, 13]]), 25);
   return {
+    sun: [-.66, .3, -.68], fog: .007,
     g, solids: k.solids, sky: XMAS ? [0x3f8be8, 0xd8f1ff] : [0x2f9bf0, 0xc9f3ff], spawn: [0, 0, 11], bound: R - 2.5, water: 1, pals,
     update(dt, t, p) {
       spin.forEach((s, i) => s.rotation.y = t * .8 + i); cs(dt, t, p);
@@ -91,7 +92,7 @@ W.town = () => {
 };
 
 W.climb = () => {
-  const lv = save.climb, r = seeded(lv * 97 + 5), g = new T.Group(), k = new Kit(), solids = k.solids, live = [], cl = [], n = Math.min(12 + lv * 2, 34);
+  P.puffy = true; const lv = save.climb, r = seeded(lv * 97 + 5), g = new T.Group(), k = new Kit(), solids = k.solids, live = [], cl = [], n = Math.min(12 + lv * 2, 34);
   k.box(0, -1, 0, 7, 1, 6, 0x7ddc6f, { solid: 1, oneway: 1, r: .3 }); k.box(0, -2.4, 0, 5, 1.6, 4, 0xb98552, { r: .5 });
   let x = 0, y = 0, z = -3, bounced = false; const gapMax = Math.min(1.1 + lv * .12, 2.1), size = Math.max(2.3, 3.2 - lv * .1);
   for (let i = 0; i < n; i++) {
@@ -100,11 +101,11 @@ W.climb = () => {
     if (bounced) type = 'still';
     const s = flag ? 4 : size, gap = .8 + r() * (gapMax - .8); z -= gap + s / 2; x = clamp(x + (r() - .5) * 3, -7, 7); y += bounced ? 3.2 : .25 + r() * .75; bounced = type === 'bounce';
     if (type === 'still' || type === 'bounce') {
-      k.box(x, y - .6, z, s, .6, s, c, { r: .16 }); k.box(x, y - .02, z, s * .72, .05, s * .72, new T.Color(c).lerp(new T.Color(0xffffff), .35), { r: .02 }); k.solid(x, y - .6, z, s, .6, s, { oneway: 1, bounce: type === 'bounce' ? 14.5 : 0 });
+      k.box(x, y - .6, z, s, .6, s, c, { r: .16, m: 'paintwood' }); k.box(x, y - .02, z, s * .72, .05, s * .72, new T.Color(c).lerp(new T.Color(0xffffff), .35), { r: .02 }); k.solid(x, y - .6, z, s, .6, s, { oneway: 1, bounce: type === 'bounce' ? 14.5 : 0 });
       if (type === 'bounce') { k.add(cyl(s * .4, s * .4, .16, 24), 0x33305a, x, y + .04, z); k.add(cyl(s * .22, s * .22, .2, 24), 0xffffff, x, y + .05, z); }
       if (flag) { k.box(x + 1.5, y, z - 1.4, .14, 2.4, .14, 0xffffff); k.box(x + 2, y + 1.5, z - 1.4, .95, .7, .08, 0xffd02e, { r: .04 }); }
     } else {
-      const m = make(q => { q.box(0, -.6, 0, s, .6, s, c, { r: .16 }); if (type === 'move') for (const sx of [-1, 1]) q.add(cyl(0, .38, .6, 3), 0xffffff, sx * s * .26, .03, 0, { rz: -sx * Math.PI / 2, sz: .2 }); else for (let a = -1; a < 2; a++) q.box(a * s * .28, -.02, 0, .12, .05, s * .7, 0xffffff, { r: .02, ry: .5 }); });
+      const m = make(q => { q.use('paintwood').box(0, -.6, 0, s, .6, s, c, { r: .16 }); if (type === 'move') for (const sx of [-1, 1]) q.add(cyl(0, .38, .6, 3), 0xffffff, sx * s * .26, .03, 0, { rz: -sx * Math.PI / 2, sz: .2 }); else for (let a = -1; a < 2; a++) q.box(a * s * .28, -.02, 0, .12, .05, s * .7, 0xffffff, { r: .02, ry: .5 }); });
       m.position.set(x, y, z); g.add(m); live.push({ m, s: k.solid(x, y - .6, z, s, .6, s, { oneway: 1 }), x, y, w: s, type, ph: r() * TAU, t: 0 });
     }
     if (i % 2) cl.push([x, y + 1, z]); z -= s / 2;
@@ -113,7 +114,8 @@ W.climb = () => {
   const goal = make(q => q.add(star(), 0xffc21a, 0, 0, 0, { s: 2.2 })), gx = x, gy = y, gz = z; goal.position.set(x, y + 2, z); g.add(goal);
   for (let i = 0; i < 26; i++) { const s = i % 2 ? 1 : -1; P.cloud(k, s * (13 + r() * 22), r() * (y + 8) - 6, 5 - r() * (-z + 20), .8 + r()); }
   const base = [0, 0, 1]; let last = base, done = false; const cs = coins(g, cl); g.add(k.mesh());
-  return {
+  P.puffy = false; return {
+    sun: [.62, .4, -.62], fog: .0045, open: 1,
     g, solids, sky: [0x5a6bff, 0xffd3ec], spawn: base, yaw: 0, killY: -7, goalText: 'Level ' + lv, len: -gz,
     update(dt, t, p, me) {
       cs(dt, t, p); goal.rotation.y = t * 1.6;
@@ -149,8 +151,8 @@ function question(lv, i) {
 }
 W.puzzle = () => {
   const g = new T.Group(), k = new Kit(), lv = 1 + save.puzzle;
-  P.island(k, 21, 0xcdb8ff, 0xfff3c4); k.add(cyl(11.5, 11.5, .1, 40), 0xe9dfff, 0, .04, -2);
-  k.box(0, 0, -10.5, 17, 9, 1, 0xffffff, { solid: 1, r: .4 }); k.box(0, 3.3, -9.95, 15.8, 5.1, .2, 0xfff6d6, { r: .1 }); for (const s of [-1, 1]) { k.box(s * 9.4, 0, -10.5, 1.7, 9.4, 1.7, 0x8a5cff, { solid: 1 }); k.add(sph(1.05), 0xffd02e, s * 9.4, 10.2, -10.5); }
+  P.island(k, 21, 0x7ddc6f, 0xfff3c4); k.add(cyl(11.5, 11.5, .1, 40), 0xe9dfff, 0, .04, -2);
+  k.box(0, 0, -10.5, 17, 9, 1, 0xffffff, { solid: 1, r: .4, m: 'paintwood' }); k.box(0, 3.3, -9.95, 15.8, 5.1, .2, 0xfff6d6, { r: .1, m: 'plaster' }); for (const s of [-1, 1]) { k.box(s * 9.4, 0, -10.5, 1.7, 9.4, 1.7, 0x8a5cff, { solid: 1 }); k.add(sph(1.05), 0xffd02e, s * 9.4, 10.2, -10.5); }
   for (let i = 0; i < 12; i++) { const a = .75 + i / 11 * (TAU - 1.5) + Math.PI; P.tree(k, Math.sin(a) * 17.5, Math.cos(a) * 17.5, 1.1, RAINBOW[i % 7]); }
   const px = [-5, 0, 5], base = [0xff9ac9, 0xffe07a, 0x8fe3ff]; px.forEach((x, i) => { k.add(cyl(1.9, 2.1, .3, 32), base[i], x, .15, -4.2); k.add(cyl(1.5, 1.5, .1, 32), 0xffffff, x, .3, -4.2); k.solid(x, 0, -4.2, 3.2, .33, 3.2); });
   for (let i = 0; i < 6; i++) P.cloud(k, (i - 2.5) * 18, 10 + i % 2 * 5, -42, 1.4); g.add(k.mesh());
@@ -163,6 +165,7 @@ W.puzzle = () => {
     q.opts.forEach((o, i) => { const m = thing(o, 1.25); m.position.set(px[i], 2.3, -4.6); g.add(m); objs.push({ m, opt: i }); }); say(q.say); G.dots(round, 5); G.replay = () => say(q.say); G.ask(q.say);
   }
   return {
+    sun: [-.62, .55, .72], fog: .006,
     g, solids: k.solids, sky: [0x7a5cff, 0xffd9f2], spawn: [0, 0, 4], yaw: 0, bound: 19, water: 1, goalText: 'Level ' + lv, dist: 12, high: 1.7,
     start: ask, _ans: () => q.opts.findIndex(o => o.ok),
     update(dt, t, p, me) {
@@ -179,15 +182,15 @@ const HOUSE = [['a floor', 5], ['walls', 6], ['a roof', 8], ['a bed', 8], ['a so
 W.house = () => {
   const g = new T.Group(), k = new Kit(), solids = k.solids, X = 0, Z = -7; P.island(k, 30, 0x86e07a); k.box(0, 0, 5, 3, .08, 16, 0xffe6b3, { r: .03 }); k.box(0, .01, Z, 13, .06, 11, 0xd8c39a, { r: .02 });
   const r = seeded(21); for (let i = 0; i < 20; i++) { const a = i / 20 * TAU; P.tree(k, Math.sin(a) * 25.5, Math.cos(a) * 25.5, 1 + r() * .5); } for (let i = 0; i < 6; i++) P.cloud(k, (i - 2.5) * 20, 15 + i % 2 * 5, -50, 1.5); g.add(k.mesh());
-  const trees = [[-7, 7], [7, 7], [-11, 2.5], [11, 2.5], [-6, 13], [6, 13]].map(([x, z]) => { const m = make(q => { q.box(0, 0, 0, .5, 1.6, .5, 0x9b6238); q.box(0, 1.3, 0, 2.5, 1.6, 2.5, 0x23b5a0, { r: .4 }); q.box(0, 2.6, 0, 1.6, .9, 1.6, 0x35cdb5, { r: .3 }); }); m.position.set(x, 0, z); g.add(m); const f = make(q => { for (const [a, b, c] of [[1.2, 1.9, .5], [-.5, 2.3, 1.2], [.3, 1.7, 1.25], [-1.2, 2, -.3], [.4, 2.2, -1.2]]) q.add(sph(.25, 10, 8), 0xffc21a, a, b, c); }); m.add(f); k.solid(x, 0, z, .6, 3, .6); return { x, z, m, f, t: 0 }; });
+  const trees = [[-7, 7], [7, 7], [-11, 2.5], [11, 2.5], [-6, 13], [6, 13]].map(([x, z]) => { const m = make(q => { q.box(0, 0, 0, .5, 1.6, .5, 0x9b6238); q.box(0, 1.3, 0, 2.5, 1.6, 2.5, 0x23b5a0, { r: .4, m: 'leaf' }); q.box(0, 2.6, 0, 1.6, .9, 1.6, 0x35cdb5, { r: .3, m: 'leaf' }); q.leafy(0, 1.3, 0, 2.55, 1.6, 2.55, 0x2f9e78, 480).leafy(0, 2.6, 0, 1.65, .9, 1.65, 0x35a585, 230); }); m.position.set(x, 0, z); g.add(m); const f = make(q => { for (const [a, b, c] of [[1.2, 1.9, .5], [-.5, 2.3, 1.2], [.3, 1.7, 1.25], [-1.2, 2, -.3], [.4, 2.2, -1.2]]) q.add(sph(.25, 10, 8), 0xffc21a, a, b, c); }); m.add(f); k.solid(x, 0, z, .6, 3, .6); return { x, z, m, f, t: 0 }; });
   const pops = [], anim = []; let roof, walls, disco, btn, bi = -1, lastNo = 0;
-  const put = (f, pop, glow) => { const q = new Kit(); q.solids = solids; f(q); const m = q.mesh(glow); g.add(m); if (pop) pops.push({ m, t: 0 }); return m; };
+  let regrow = 0; const put = (f, pop, glow) => { const q = new Kit(); q.solids = solids; q.use('paintwood'); regrow = 1; f(q); const m = q.mesh(glow); g.add(m); if (pop) pops.push({ m, t: 0 }); return m; };
   const B = [
     (n) => put(q => { q.box(X, 0, Z, 12.6, .22, 10.6, 0xf2b873, { solid: 1, r: .06 }); for (let i = 0; i < 6; i++) q.box(X, .19, Z - 4.3 + i * 1.72, 12.3, .05, .08, 0xd9985a, { r: .01 }); }, n),
-    (n) => { const c = 0xffa9cf, H = 3.6; walls = [[put(q => q.box(X, 0, Z - 5.2, 12.6, H, .4, c, { solid: 1 }), n), () => cam.position.z < Z - 5], ...[-1, 1].map(s => [put(q => q.box(X + s * 6.1, 0, Z, .4, H, 10.6, c, { solid: 1 }), n), () => cam.position.x * s > 6]), [put(q => { for (const s of [-1, 1]) { q.box(X + s * 4, 0, Z + 5.2, 4.6, H, .4, c, { solid: 1 }); q.box(X + s * 4, 1.2, Z + 5.22, 2.2, 1.5, .5, 0xffffff); q.box(X + s * 4, 1.35, Z + 5.24, 1.9, 1.2, .55, 0x9fe4ff, { r: .05 }); } q.box(X, 3, Z + 5.2, 3.6, .6, .4, 0xffffff); }, n), () => cam.position.z > Z + 5]]; },
-    (n) => roof = put(q => { for (let i = 0; i < 5; i++) q.box(X, 3.6 + i * .62, Z, 13.8 - i * 2.4, .66, 11.8 - i * 2.1, [0x7b4dff, 0x8d63ff][i % 2], { r: .16 }); q.box(X + 3, 4.6, Z - 1.5, 1, 2.6, 1, 0xff9430); }, n),
-    (n) => put(q => { q.box(X - 4.3, .2, Z - 3.2, 2.4, .6, 3.4, 0xffffff, { solid: 1 }); q.box(X - 4.3, .6, Z - 2.7, 2.3, .4, 2.4, 0x3b82ff, { r: .15 }); q.box(X - 4.3, .75, Z - 4.4, 1.7, .35, .8, 0xffffff, { r: .15 }); q.box(X - 4.3, .2, Z - 4.95, 2.5, 1.7, .25, 0xffcc22); q.add(heart(), 0xff4d5e, X - 4.3, 1.5, Z - 4.8, { s: .7 }); }, n),
-    (n) => put(q => { q.box(X + 4.4, .2, Z - .2, 1.3, .65, 3.2, 0x3ecf6b, { solid: 1, r: .2 }); q.box(X + 5.2, .2, Z - .2, .5, 1.4, 3.3, 0x34b85e, { r: .2 }); q.box(X + 3, .2, Z - 4.7, 2.8, .6, .6, 0xffffff, { solid: 1 }); q.box(X + 3, .9, Z - 4.8, 2.6, 1.5, .15, 0x33305a); q.box(X + 3, 1, Z - 4.72, 2.35, 1.28, .12, 0x5fe0ff, { r: .03 }); q.add(star(), 0xffd02e, X + 3, 1.65, Z - 4.65, { s: .7 }); q.add(cyl(1.4, 1.4, .06, 24), 0xffe07a, X + 1.2, .24, Z); }, n),
+    (n) => { const c = 0xffa9cf, H = 3.6; walls = [[put(q => q.box(X, 0, Z - 5.2, 12.6, H, .4, c, { solid: 1, m: 'plaster' }), n), () => cam.position.z < Z - 5], ...[-1, 1].map(s => [put(q => q.box(X + s * 6.1, 0, Z, .4, H, 10.6, c, { solid: 1, m: 'plaster' }), n), () => cam.position.x * s > 6]), [put(q => { for (const s of [-1, 1]) { q.box(X + s * 4, 0, Z + 5.2, 4.6, H, .4, c, { solid: 1, m: 'plaster' }); q.box(X + s * 4, 1.2, Z + 5.22, 2.2, 1.5, .5, 0xffffff); q.box(X + s * 4, 1.35, Z + 5.24, 1.9, 1.2, .55, 0x9fe4ff, { r: .05 }); } q.box(X, 3, Z + 5.2, 3.6, .6, .4, 0xffffff); }, n), () => cam.position.z > Z + 5]]; },
+    (n) => roof = put(q => { for (let i = 0; i < 5; i++) q.box(X, 3.6 + i * .62, Z, 13.8 - i * 2.4, .66, 11.8 - i * 2.1, [0x7b4dff, 0x8d63ff][i % 2], { r: .16, m: 'shingle' }); q.box(X + 3, 4.6, Z - 1.5, 1, 2.6, 1, 0xff9430); }, n),
+    (n) => put(q => { q.box(X - 4.3, .2, Z - 3.2, 2.4, .6, 3.4, 0xffffff, { solid: 1 }); q.box(X - 4.3, .6, Z - 2.7, 2.3, .4, 2.4, 0x3b82ff, { r: .15, m: 'fabric' }); q.box(X - 4.3, .75, Z - 4.4, 1.7, .35, .8, 0xffffff, { r: .15, m: 'fabric' }); q.box(X - 4.3, .2, Z - 4.95, 2.5, 1.7, .25, 0xffcc22); q.add(heart(), 0xff4d5e, X - 4.3, 1.5, Z - 4.8, { s: .7 }); }, n),
+    (n) => put(q => { q.box(X + 4.4, .2, Z - .2, 1.3, .65, 3.2, 0x3ecf6b, { solid: 1, r: .2, m: 'fabric' }); q.box(X + 5.2, .2, Z - .2, .5, 1.4, 3.3, 0x34b85e, { r: .2, m: 'fabric' }); q.box(X + 3, .2, Z - 4.7, 2.8, .6, .6, 0xffffff, { solid: 1 }); q.box(X + 3, .9, Z - 4.8, 2.6, 1.5, .15, 0x33305a); q.box(X + 3, 1, Z - 4.72, 2.35, 1.28, .12, 0x5fe0ff, { r: .03 }); q.add(star(), 0xffd02e, X + 3, 1.65, Z - 4.65, { s: .7 }); q.add(cyl(1.4, 1.4, .06, 24), 0xffe07a, X + 1.2, .24, Z, { m: 'fabric' }); }, n),
     (n) => put(q => { for (const s of [-1, 1]) for (let i = 0; i < 6; i++) { q.box(X + s * (3 + i * .95), 0, Z + 7.4, .3, 1, .16, 0xffffff); if (i % 2) { q.add(cyl(.05, .05, .8, 6), 0x2f9e4f, X + s * (3 + i * .95), .4, Z + 6.5); q.add(sph(.3, 10, 8), RAINBOW[i], X + s * (3 + i * .95), .95, Z + 6.5); q.add(sph(.13, 8, 6), 0xffffff, X + s * (3 + i * .95), .97, Z + 6.77); } } for (const s of [-1, 1]) q.box(X + s * 5.4, .45, Z + 7.4, 5.4, .14, .1, 0xffffff); }, n),
     (n) => put(q => { q.add(tor(1.9, .2), 0x3b82ff, 13, .75, -4, { rx: Math.PI / 2 }); q.add(cyl(1.8, 1.8, .1, 28), 0x33305a, 13, .72, -4); for (let i = 0; i < 6; i++) q.add(cyl(.1, .1, .75, 8), 0xffcc22, 13 + Math.sin(i * 1.047) * 1.9, .37, -4 + Math.cos(i * 1.047) * 1.9); q.solid(13, 0, -4, 3.2, .78, 3.2, { bounce: 18 }); }, n),
     (n) => put(q => { q.box(-13, 0, -5, 7, .5, .6, 0xffffff, { solid: 1 }); q.box(-13, 0, -12, 7, .5, .6, 0xffffff, { solid: 1 }); q.box(-16.3, 0, -8.5, .6, .5, 7.4, 0xffffff, { solid: 1 }); q.box(-9.7, 0, -8.5, .6, .5, 7.4, 0xffffff, { solid: 1 }); q.box(-13, 0, -8.5, 6.2, .3, 6.6, 0x35c4f2, { r: .05 }); q.box(-14.5, .3, -9.5, .8, .5, 1, 0xffd02e, { r: .2 }); q.box(-14.5, .7, -9.1, .5, .5, .5, 0xffd02e, { r: .18 }); q.box(-14.5, .8, -8.8, .25, .12, .25, 0xff8a2b); q.add(tor(.6, .2), 0xff4d9d, -11.5, .4, -7.5, { rx: Math.PI / 2 }); }, n),
@@ -207,12 +210,14 @@ W.house = () => {
   }
   for (let i = 0; i < save.house; i++) B[i](false);
   return {
+    sun: [-.72, .4, .5], fog: .006,
     g, solids, sky: [0x37a6f5, 0xfff0c9], spawn: [0, 0, 11], bound: 23.5, water: 1, start() { button(); G.replay(); },
     update(dt, t, p, me) {
       for (let i = pops.length; i--;) { const o = pops[i]; o.t += dt * 1.7; const e = Math.min(o.t, 1), s = e >= 1 ? 1 : 1 + 2.7 * (e - 1) ** 3 + 1.7 * (e - 1) ** 2; o.m.scale.y = Math.max(.01, s); if (e >= 1) pops.splice(i, 1); }
       const inside = Math.abs(p.x - X) < 6.6 && Math.abs(p.z - Z) < 6; if (roof) roof.visible = !inside; if (walls) for (const [m, blocks] of walls) m.visible = !(inside && blocks());
       if (disco) { disco.forEach((m, i) => m.visible = (i * 5 + (t * 4 | 0)) % 7 > 1); if (Math.abs(p.x + 12.1) < 3 && Math.abs(p.z - 2.2) < 3 && G.stickLen < .1) G.dance(.3); }
       for (const tr of trees) { if (tr.t > 0) { tr.t -= dt; tr.m.rotation.z = tr.t > 5.4 ? Math.sin(tr.t * 40) * .06 : 0; tr.f.scale.setScalar(tr.t > 0 ? clamp(1 - tr.t / 5, .01, 1) : 1); } else if (near(p, tr.x, tr.z) < 2.3) { tr.t = 6; Snd.fx('pop'); G.coin(3, new T.Vector3(tr.x, 2, tr.z)); } }
+      if (regrow && !pops.length) { regrow = 0; R.ground(g, G.scene); }
       if (btn) {
         btn.userData.a.position.y = 1.6 + Math.sin(t * 5) * .15; btn.userData.s.rotation.y = G.yaw; const ok = save.coins >= cost(); btn.userData.a.visible = ok;
         if (near(p, btn.position.x, btn.position.z) < 1.35 && p.y < 1.2) {
@@ -238,6 +243,7 @@ W.seek = () => {
   const arrow = make(q => { q.add(cyl(0, .4, .8, 4), 0xff4d9d, 0, 0, .5, { rx: Math.PI / 2 }); q.box(0, -.12, -.15, .3, .24, .8, 0xff4d9d); }, 1); arrow.visible = false; g.add(arrow); const trail = [], beam = make(q => q.add(cyl(.9, .9, 30, 16), 0xfff2a0), 1); beam.material = new T.MeshBasicMaterial({ color: 0xffe14d, transparent: true, opacity: .3, depthWrite: false }); beam.visible = false; g.add(beam);
   let found = 0, idle = 0, done = 0;
   return {
+    sun: [.4, .27, -.87], fog: .009,
     g, solids: k.solids, sky: [0x2f9bf0, 0xd6ffe6], spawn: [0, 0, 7], bound: R - 6, water: 1, pals, start() { G.dots(0, 5); G.ask('Find 5 friends'); G.replay = () => say(found < 5 ? (5 - found) + ' more to find. Follow the pink arrow!' : 'You found everyone!'); },
     update(dt, t, p, me) {
       idle += dt; if (!trail.length || p.distanceTo(trail[0]) > .25) { trail.unshift(p.clone()); trail.length = Math.min(trail.length, 60); }
@@ -254,15 +260,16 @@ W.seek = () => {
   };
 };
 
+const roadMat = makeMat('', { side: T.DoubleSide }); roadMat.customProgramCacheKey = () => 'ptroad';
 W.race = () => {
-  const g = new T.Group(), k = new Kit(), WID = 6.2, lv = save.race; const shape = [[[0, 40], [34, 34], [46, 6], [26, -10], [34, -38], [4, -48], [-14, -26], [-40, -34], [-50, -4], [-28, 10], [-34, 34]], [[0, 44], [30, 40], [50, 18], [44, -14], [16, -16], [12, -44], [-22, -48], [-46, -26], [-24, -4], [-46, 20], [-28, 42]], [[0, 36], [38, 40], [52, 10], [30, -4], [48, -34], [18, -50], [-8, -30], [-34, -48], [-54, -18], [-34, 4], [-48, 30], [-24, 44]]][lv % 3];
+  P.few = true; const g = new T.Group(), k = new Kit(), WID = 6.2, lv = save.race; const shape = [[[0, 40], [34, 34], [46, 6], [26, -10], [34, -38], [4, -48], [-14, -26], [-40, -34], [-50, -4], [-28, 10], [-34, 34]], [[0, 44], [30, 40], [50, 18], [44, -14], [16, -16], [12, -44], [-22, -48], [-46, -26], [-24, -4], [-46, 20], [-28, 42]], [[0, 36], [38, 40], [52, 10], [30, -4], [48, -34], [18, -50], [-8, -30], [-34, -48], [-54, -18], [-34, 4], [-48, 30], [-24, 44]]][lv % 3];
   const cv = new T.CatmullRomCurve3(shape.map(([x, z]) => new T.Vector3(x, 0, z)), true, 'catmullrom', .5), N = 420, pts = cv.getSpacedPoints(N).slice(0, N), LEN = cv.getLength(), tan = pts.map((p, i) => pts[(i + 1) % N].clone().sub(pts[(i + N - 1) % N]).normalize());
   const at = (s, lat, out) => { const f = ((s / LEN) % 1 + 1) % 1 * N, i = f | 0, q = f - i, a = pts[i], b = pts[(i + 1) % N], ta = tan[i], tb = tan[(i + 1) % N], tx = lerp(ta.x, tb.x, q), tz = lerp(ta.z, tb.z, q); out.x = lerp(a.x, b.x, q) - tz * lat; out.z = lerp(a.z, b.z, q) + tx * lat; out.a = Math.atan2(tx, tz); return out; };
   P.island(k, 76, 0x7ddc6f);
-  const ribbon = (w0, w1, y, col, stripe) => { const pos = [], c = [], id = []; for (let i = 0; i < N; i++) { const p = pts[i], t = tan[i], cc = new T.Color(stripe && (i >> 2) % 2 ? stripe : col); for (const w of [w0, w1]) { pos.push(p.x - t.z * w, y, p.z + t.x * w); cc.toArray(c, c.length); } const a = i * 2, b = (i + 1) % N * 2; id.push(a, a + 1, b, b, a + 1, b + 1); } const gg = new T.BufferGeometry(); gg.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); gg.setAttribute('color', new T.Float32BufferAttribute(c, 3)); gg.setIndex(id); gg.computeVertexNormals(); const n = gg.attributes.normal; for (let i = 0; i < n.count; i++) n.setXYZ(i, 0, 1, 0); const m = new T.Mesh(gg, new T.MeshLambertMaterial({ vertexColors: true, side: T.DoubleSide })); m.receiveShadow = true; m.userData.own = true; g.add(m); };
+  const ribbon = (w0, w1, y, col, stripe) => { const pos = [], c = [], id = [], mt = new Float32Array(N * 2).fill(matId(0, { m: stripe ? 'plaster' : 'asphalt' }, {})); for (let i = 0; i < N; i++) { const p = pts[i], t = tan[i], cc = new T.Color(stripe ? (i >> 2) % 2 ? stripe : col : 0x57555c); for (const w of [w0, w1]) { pos.push(p.x - t.z * w, y, p.z + t.x * w); cc.toArray(c, c.length); } const a = i * 2, b = (i + 1) % N * 2; id.push(a, a + 1, b, b, a + 1, b + 1); } const gg = new T.BufferGeometry(); gg.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); gg.setAttribute('color', new T.Float32BufferAttribute(c, 3)); gg.setAttribute('mat', new T.BufferAttribute(mt, 1)); gg.setIndex(id); gg.computeVertexNormals(); const n = gg.attributes.normal; for (let i = 0; i < n.count; i++) n.setXYZ(i, 0, 1, 0); const m = new T.Mesh(gg, roadMat); m.receiveShadow = true; m.userData.own = true; g.add(m); };
   ribbon(-WID, WID, .06, 0x6a6690); ribbon(-WID - .7, -WID, .09, 0xffffff, 0xff4d5e); ribbon(WID, WID + .7, .09, 0xffffff, 0xff4d5e);
   const o = {}, r = seeded(33 + lv); const clear = (x, z, d) => pts.every(p => Math.hypot(p.x - x, p.z - z) > d);
-  for (let i = 0; i < 110; i++) { const a = r() * TAU, q = Math.sqrt(r()) * 72, x = Math.sin(a) * q, z = Math.cos(a) * q; if (clear(x, z, 9.5)) P.tree(k, x, z, 1 + r() * .7, pick([0x3cc468, 0x2fae5e, 0xff9ac9, 0xffb347])); }
+  for (let i = 0; i < 110; i++) { const a = r() * TAU, q = Math.sqrt(r()) * 72, x = Math.sin(a) * q, z = Math.cos(a) * q; if (clear(x, z, 9.5)) P.tree(k, x, z, 1 + r() * .7, pick([0x3cc468, 0x2fae5e, 0x9ab83a, 0xffb347])); } P.few = false;
   [[0, 0], [-60, 12], [58, -22], [10, 60], [-10, -64]].forEach(([x, z], i) => { if (clear(x, z, 11)) P.house(k, x, z, [0xffb3d1, 0xbfe3ff, 0xfff0a8, 0xd9c9ff, 0xffd0b0][i], RAINBOW[i]); });
   for (let i = 0; i < 10; i++) P.cloud(k, Math.sin(i * .63) * 105, 22 + i % 3 * 6, Math.cos(i * .63) * 105, 2.2);
   at(0, 0, o); { const cs = Math.cos(o.a), sn = Math.sin(o.a); for (let i = 0; i < 12; i++) for (let j = 0; j < 2; j++) { const l = -5.6 + i * 1.02, f = j * 1; k.box(o.x + cs * l + sn * f, .05, o.z - sn * l + cs * f, 1, .08, 1, (i + j) % 2 ? 0x2d2845 : 0xffffff, { ry: o.a, r: .02 }); } for (const s of [-1, 1]) k.box(o.x + cs * s * 7.6, 0, o.z - sn * s * 7.6, .8, 6, .8, 0xff4d5e, { ry: o.a }); k.box(o.x, 5.6, o.z, 16, 1.6, .7, 0xffd02e, { ry: o.a }); const s = textPlane(PLAYER ? 'GO ' + PLAYER.toUpperCase() + ' GO' : 'GO GO GO', 9, 1.3, null, '#3b2a78', 60); s.position.set(o.x - sn * .42, 6.4, o.z - cs * .42); s.rotation.y = o.a + Math.PI; g.add(s); }
@@ -275,6 +282,7 @@ W.race = () => {
   let s = 1, lat = 0, v = 0, boost = 0, count = 3.6, last = 4, lean = 0, laps = 2, done = 0, place = 1; const q = {};
   const seat = () => { at(s, lat, q); mine.position.set(q.x, boost > 0 ? .06 : 0, q.z); mine.rotation.set(0, q.a - lean * .28, lean * .05); };
   return {
+    sun: [-.6, .36, -.7], fog: .0065,
     g, solids: [], sky: [0x2f9bf0, 0xffeccb], kart: mine, spawn: [0, 0, 0], start() { G.ask('Lap 1 of 2'); G.replay = () => { }; seat(); }, _s: () => ({ s, LEN, place }),
     update(dt, t, p, me) {
       if (count > 0) { count -= dt; const n = Math.ceil(count - .6); if (n !== last && n >= 0) { last = n; G.big(n > 0 ? String(n) : 'GO!'); Snd.tone(n > 0 ? 440 : 880, 0, n > 0 ? .18 : .5, 'square', .08); } }
